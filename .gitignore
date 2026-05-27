@@ -102,3 +102,6 @@ ENV/
 
 # PyCharm
 .idea
+# Training artifacts
+models/
+train_loss.log

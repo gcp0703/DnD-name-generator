@@ -259,14 +259,14 @@ if __name__ == '__main__':
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("-e", "--epochs", default=300)
-    parser.add_argument("-bs", "--batch_size", default=128)
-    parser.add_argument("-hs", "--hidden_size", default=128)
-    parser.add_argument("-lr", "--learning_rate", default=0.0001)
-    parser.add_argument("-d", "--device", default="cuda", choices=["cpu", "cuda"])
+    parser.add_argument("-e", "--epochs", type=int, default=300)
+    parser.add_argument("-bs", "--batch_size", type=int, default=128)
+    parser.add_argument("-hs", "--hidden_size", type=int, default=128)
+    parser.add_argument("-lr", "--learning_rate", type=float, default=0.0001)
+    parser.add_argument("-d", "--device", default="mps", choices=["cpu", "cuda", "mps"])
     parser.add_argument("-t", "--type", default="layer", choices=["cell", "layer"])
     parser.add_argument("-l", "--logfile", default="train_loss.log")
-    parser.add_argument("-v", "--verbose", default=1)
+    parser.add_argument("-v", "--verbose", type=int, default=1)
     args = parser.parse_args()
 
     trainer = TrainerFactory.get_trainer(trainer_type=args.type,

@@ -11,8 +11,10 @@ def save_model(rnn, model_name):
     torch.save(rnn, os.path.join(models_dir, model_name))
 
 
-def load_model(path, device="cuda"):
-    model = torch.load(path)
+def load_model(path, device="mps"):
+    # weights_only=False because checkpoints are whole-object pickles (torch.save(model)),
+    # not state_dicts. Required for PyTorch >= 2.6.
+    model = torch.load(path, map_location=device, weights_only=False)
     return model.to(device)
 
 

@@ -2,11 +2,25 @@ import copy
 import glob
 import os.path as osp
 import string
+import unicodedata
 
 import numpy as np
 import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import Dataset
+
+
+_ALLOWED_CHARS = set(string.ascii_letters + '-')
+
+
+def _normalize_name(name):
+    """Strip diacritics (Ingwë -> Ingwe) and return None if any character is still
+    outside the model's vocabulary (e.g. spaces, digits, punctuation)."""
+    decomposed = unicodedata.normalize('NFKD', name)
+    stripped = ''.join(c for c in decomposed if not unicodedata.combining(c))
+    if not all(c in _ALLOWED_CHARS for c in stripped) or not stripped:
+        return None
+    return stripped
 
 
 class DnDCharacterNameDataset(Dataset):
@@ -25,16 +39,29 @@ class DnDCharacterNameDataset(Dataset):
         self.train_data = []
         self.target_data = []
 
+        skipped = []
         for filename in glob.glob(osp.join(root_dir, '*.txt')):
             race, gender = osp.basename(osp.splitext(filename)[0]).split('_')
             with open(filename, 'r') as f:
-                names = [line.strip() for line in f]
-                for name in names:
-                    if isinstance(name, str) and name is not "":
-                        self.train_data.append({'name': list(name),
-                                                'race': [race] * len(name),
-                                                'gender': [gender] * len(name)})
-                        self.target_data.append(list(name[1:]) + [end_char])
+                for raw in f:
+                    raw = raw.strip()
+                    if not raw:
+                        continue
+                    name = _normalize_name(raw)
+                    if name is None:
+                        skipped.append((osp.basename(filename), raw))
+                        continue
+                    self.train_data.append({'name': list(name),
+                                            'race': [race] * len(name),
+                                            'gender': [gender] * len(name)})
+                    self.target_data.append(list(name[1:]) + [end_char])
+
+        if skipped:
+            print(f"[dataset] Skipped {len(skipped)} name(s) with unsupported characters:")
+            for fname, raw in skipped[:10]:
+                print(f"  {fname}: {raw!r}")
+            if len(skipped) > 10:
+                print(f"  ... and {len(skipped) - 10} more")
 
     def __len__(self):
         return len(self.train_data)
