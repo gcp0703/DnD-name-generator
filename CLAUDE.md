@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Project Rule — No Unapproved Architecture Deviations
+
+The existing architecture is authoritative. Any deviation from established patterns, layers, or boundaries — the repository/service layering, world-state derivation ownership, coordinate and unit conventions, documented tech and testing approaches, and cross-repo contracts — MUST be approved before implementation. State the deviation, the reason, and the alternatives, then get explicit sign-off. When unsure whether something is a deviation, treat it as one and ask.
+
 ## Project overview
 
 Character-level LSTM that generates D&D character names conditioned on race and gender. Educational PyTorch project — the point is to demonstrate variable-length sequence handling (padding, packing, `ignore_index` loss), not to be a production name service. See `README.md` for the project's narrative explanation.
