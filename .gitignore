@@ -105,3 +105,12 @@ ENV/
 # Training artifacts
 models/
 train_loss.log
+
+# Bare forms: `foo/` matches a DIRECTORY only, so a SYMLINK named `foo` is NOT
+# ignored by it. A self-referential frontend/node_modules was committed that way
+# and reached main; a clone of it cannot build. Both forms, deliberately.
+.mypy_cache
+build
+dist
+target
+venv
