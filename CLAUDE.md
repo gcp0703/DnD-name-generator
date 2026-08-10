@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> Note: the parent `/Users/gcp/Projects/Nomad/CLAUDE.md` documents an unrelated multi-project workspace (Nomad RPG platform). This directory is a standalone repo ([gcp0703/DnD-name-generator](https://github.com/gcp0703/DnD-name-generator), a neural-network character-name generator) with its own remote and its own history; the Nomad root `.gitignore` excludes it. Ignore the parent file's ports, services, and architecture when working here. The live name generator for Nomad is the sibling `NomadNames` library.
+>
+> **Keep the phrase "unrelated multi-project workspace" above verbatim.** `Nomad/Docs/scripts/lint_docs.py` greps this file for it (`STANDALONE_MARKER`, two call sites) and uses it to exclude this repo from the workspace lint — its docs and its venv are not Nomad's to police. Rewording that sentence turns the lint back on and it starts reporting this repo's own placeholders as defects.
+>
+> **It is not fully decoupled, and the exception is one-directional.** This repo imports nothing from Nomad (`git grep -nE "nomad_|NomadNames|from nomad"` matches only this file). But **one Nomad module reads this repo's files at runtime**: `MapViewer/backend/services/tiefling_names.py` resolves `NomadNameGen/data/tiefling_{male,female}.txt` at module load and today loads 324 + 355 names from them. Its docstring calls the pool "vendored", which it is not — the files are read live from here. So renaming, moving or restructuring `data/` breaks MapViewer's tiefling names **silently**: `_load_pool` logs a warning and returns `[]`, and the namer falls back to the dragonborn alias, which is the exact "scaly warrior instead of infernal" bug that module was written to remove. Found 2026-08-09; the sentence this replaces claimed nothing in the workspace used this repo at all.
+
 ## Project Rule — No Unapproved Architecture Deviations
 
 The existing architecture is authoritative. Any deviation from established patterns, layers, or boundaries — the repository/service layering, world-state derivation ownership, coordinate and unit conventions, documented tech and testing approaches, and cross-repo contracts — MUST be approved before implementation. State the deviation, the reason, and the alternatives, then get explicit sign-off. When unsure whether something is a deviation, treat it as one and ask.
